@@ -1,0 +1,12 @@
+android/
+windows/
+linux/
+ios/
+web/
+*.apk
+*.exe
+*.zip
+*.rpa
+__pycache__/
+save/
+*.log
