@@ -1918,11 +1918,20 @@ screen deduccion_maleta():
         vbox:
             spacing 24
             text "RECONSTRUIR LOS PREPARATIVOS" style "ssp_heading" xalign 0.5
-            text "¿Qué objeto contiene un dato que puedes contrastar con la fecha de tu accidente?" style "ssp_subheading" xalign 0.5 text_align 0.5
+            text "TABLERO DE EVIDENCIAS · MATRIZ 2 × 2" style "ssp_muted" xalign 0.5
+            text "Selecciona el objeto que contiene un dato que puedes contrastar con la fecha de tu accidente." style "ssp_subheading" xalign 0.5 text_align 0.5
             null height 8
-            textbutton "Los pasaportes de mis padres" style "ssp_action_button" xalign 0.5 action Return("pasaportes")
-            textbutton "El itinerario doblado" style "ssp_action_button" xalign 0.5 action Return("itinerario")
-            textbutton "La nota sin firma" style "ssp_action_button" xalign 0.5 action Return("nota")
+            grid 2 2:
+                xalign 0.5
+                spacing 18
+                textbutton "01 · Pasaportes de mis padres" style "ssp_action_button" xsize 390 action Return((0, 0))
+                textbutton "02 · Itinerario doblado" style "ssp_action_button" xsize 390 action Return((0, 1))
+                textbutton "03 · Nota sin firma" style "ssp_action_button" xsize 390 action Return((1, 0))
+                frame:
+                    background Solid("#211820")
+                    xsize 390
+                    yminimum 76
+                    text "04 · Espacio vacío" style "ssp_muted" xalign 0.5 yalign 0.5
 
 screen deduccion_articulo():
     modal True

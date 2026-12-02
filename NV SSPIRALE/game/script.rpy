@@ -17,6 +17,8 @@ default pista_articulo = False
 default pistas = 0
 default maleta_explorada = []
 default deduccion_maleta = False
+default tablero_evidencias = None
+default resultado_deduccion = ""
 default recuerdo_desbloqueado = False
 default name_p = "Blair"
 
@@ -480,11 +482,19 @@ label puzzle_maleta:
     "Pero hay algo que no encaja."
     ju "Si mis padres pensaban viajar, ¿por qué nadie me lo dijo?"
 
+    # La matriz 2x2 organiza las tres evidencias disponibles.
+    # La cuarta celda queda vacía para mostrar que el tablero tiene cuatro posiciones.
+    $ tablero_evidencias = MatrizEvidencias([["pasaportes", "itinerario"], ["nota", None]])
     "Intento ordenar las piezas. ¿Cuál de estos objetos puede ayudarme a comprobar que la maleta fue preparada antes de mi accidente?"
     call screen deduccion_maleta
-    $ respuesta = _return
+    $ posicion = _return
+    $ respuesta = tablero_evidencias.obtener(posicion[0], posicion[1])
 
-    if respuesta == "itinerario":
+    # El árbol binario procesa la elección y produce una conclusión.
+    $ arbol_maleta = ArbolDeduccion(NodoDecision("¿La evidencia contiene una fecha comprobable?", "itinerario", NodoDecision("Conclusión", resultado="preparativos_confirmados"), NodoDecision("¿Confirma la identidad de quienes prepararon el viaje?", "pasaportes", NodoDecision("Conclusión", resultado="identidad_confirmada"), NodoDecision("Conclusión", resultado="nota_insuficiente"))))
+    $ resultado_deduccion = arbol_maleta.evaluar(respuesta)
+
+    if resultado_deduccion == "preparativos_confirmados":
         $ deduccion_maleta = True
         $ recuerdo_desbloqueado = True
         "El itinerario. Tiene datos concretos y una fecha. Es lo único que puedo contrastar con otros documentos."
@@ -493,10 +503,16 @@ label puzzle_maleta:
         "No consigo ver los rostros. El recuerdo se desvanece antes de que pueda sujetarlo."
         $ pistas += 1
         "{i}Pista añadida: preparativos anteriores al accidente.{/i}"
+    elif resultado_deduccion == "identidad_confirmada":
+        "Los pasaportes confirman que los documentos pertenecen a mis padres, pero no indican cuándo prepararon el viaje."
+        ju "Necesito comparar esa información con el itinerario."
+        $ deduccion_maleta = True
+        $ recuerdo_desbloqueado = True
+        $ pistas += 1
+        "{i}Pista añadida: preparativos anteriores al accidente.{/i}"
     else:
-        "No estoy segur['o' if genero == 'masculino' else 'a'] de que eso sea suficiente."
-        "Los pasaportes y la nota importan, pero necesito un dato que pueda comprobar."
-        "Vuelvo a revisar el itinerario y comparo la fecha con lo que recuerdo de mi ingreso al hospital."
+        "La nota parece importante, pero por sí sola no contiene una fecha ni confirma quién la escribió."
+        ju "Tendré que contrastarla con los otros objetos."
         $ deduccion_maleta = True
         $ recuerdo_desbloqueado = True
         $ pistas += 1
@@ -529,10 +545,14 @@ label investigar_articulo:
     call screen deduccion_articulo
     $ detalle = _return
 
-    if detalle == "fecha":
+    # Segundo uso del árbol binario: ordenar el razonamiento sobre la noticia.
+    $ arbol_articulo = ArbolDeduccion(NodoDecision("¿El dato permite relacionar cronológicamente la noticia con tu ingreso?", "fecha", NodoDecision("Conclusión", resultado="cronologia_confirmada"), NodoDecision("¿El dato confirma la identidad de las víctimas?", "nombres", NodoDecision("Conclusión", resultado="identidad_confirmada"), NodoDecision("Conclusión", resultado="lugar_sin_verificar"))))
+    $ resultado_deduccion = arbol_articulo.evaluar(detalle)
+
+    if resultado_deduccion == "cronologia_confirmada":
         "La fecha. Es lo que puedo comparar con los días que pasé en el hospital."
         ju "El accidente ocurrió antes de que despertara... y yo no recuerdo nada de esos días."
-    elif detalle == "nombres":
+    elif resultado_deduccion == "identidad_confirmada":
         "Los nombres confirman que se trata de mis padres. Pero eso no me dice cuándo ocurrió."
         "Vuelvo a mirar la fecha del artículo."
     else:
